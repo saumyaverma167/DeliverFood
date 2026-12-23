@@ -1,0 +1,78 @@
+-- WARNING: deletes the old deliverfood data and rebuilds it
+SET NAMES utf8mb4;
+DROP DATABASE IF EXISTS deliverfood;
+CREATE DATABASE deliverfood CHARACTER SET utf8mb4;
+USE deliverfood;
+CREATE TABLE users(id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(60) NOT NULL, email VARCHAR(120) UNIQUE NOT NULL,
+  password VARCHAR(100) NOT NULL, role ENUM('customer','admin') DEFAULT 'customer');
+CREATE TABLE restaurants(id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(80) NOT NULL, cuisine VARCHAR(60) NOT NULL, rating DECIMAL(2,1) NOT NULL, mins INT NOT NULL);
+CREATE TABLE items(id INT AUTO_INCREMENT PRIMARY KEY, restaurant_id INT NOT NULL, name VARCHAR(80) NOT NULL,
+  price INT NOT NULL, emoji VARCHAR(8) DEFAULT '🍽️', veg BOOLEAN DEFAULT TRUE, available BOOLEAN DEFAULT TRUE, FOREIGN KEY(restaurant_id) REFERENCES restaurants(id));
+CREATE TABLE orders(id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, address VARCHAR(200) NOT NULL,
+  phone VARCHAR(10) NOT NULL, total INT NOT NULL,
+  status ENUM('Placed','Preparing','Out for delivery','Delivered','Cancelled') DEFAULT 'Placed',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(user_id) REFERENCES users(id));
+CREATE TABLE order_items(order_id INT, item_id INT, qty INT NOT NULL, price INT NOT NULL,
+  PRIMARY KEY(order_id,item_id), FOREIGN KEY(order_id) REFERENCES orders(id), FOREIGN KEY(item_id) REFERENCES items(id));
+INSERT INTO restaurants(name,cuisine,rating,mins) VALUES
+('Awadh Kitchen','Mughlai',4.2,27),
+('Dosa Corner','South Indian',4.5,34),
+('Slice House','Pizza',3.9,41),
+('Burger Yard','Burgers',4.2,23),
+('Wok Express','Chinese',4.5,30),
+('Punjabi Tadka','North Indian',3.9,37),
+('Chaat Gali','Street food',4.2,44),
+('Sweet Tooth','Desserts',4.5,26),
+('Roll Point','Rolls',3.9,33),
+('Green Bowl','Healthy',4.2,40),
+('Chai Adda','Beverages',4.5,22),
+('Pasta Street','Italian',3.9,29),
+('Coastal Catch','Seafood',4.2,36),
+('Sandwich Stop','Snacks',4.5,43),
+('Thali Ghar','Thali',3.9,25);
+INSERT INTO items(restaurant_id,name,price,emoji,veg) VALUES
+(1,'Chicken biryani',220,'🍛',0),
+(1,'Galouti kebab',180,'🍢',0),
+(1,'Paneer korma',190,'🍲',1),
+(2,'Masala dosa',110,'🥞',1),
+(2,'Idli sambar',70,'🍚',1),
+(2,'Medu vada',80,'🍩',1),
+(3,'Margherita pizza',199,'🍕',1),
+(3,'Farmhouse pizza',289,'🍕',1),
+(3,'Chicken tikka pizza',319,'🍕',0),
+(4,'Veg burger',99,'🍔',1),
+(4,'Chicken burger',149,'🍔',0),
+(4,'French fries',89,'🍟',1),
+(5,'Veg noodles',130,'🍜',1),
+(5,'Chicken fried rice',170,'🍚',0),
+(5,'Veg momos',100,'🥟',1),
+(6,'Butter chicken',280,'🍗',0),
+(6,'Dal makhani',170,'🍲',1),
+(6,'Butter naan',45,'🫓',1),
+(7,'Pani puri',50,'🧆',1),
+(7,'Aloo tikki',60,'🥔',1),
+(7,'Papdi chaat',80,'🥗',1),
+(8,'Gulab jamun',70,'🍮',1),
+(8,'Kulfi',60,'🍨',1),
+(8,'Chocolate brownie',110,'🍫',1),
+(9,'Paneer roll',110,'🌯',1),
+(9,'Egg roll',80,'🌯',0),
+(9,'Chicken roll',130,'🌯',0),
+(10,'Caesar salad',160,'🥗',1),
+(10,'Fruit bowl',120,'🍓',1),
+(10,'Sprout salad',100,'🥗',1),
+(11,'Masala chai',30,'🍵',1),
+(11,'Cold coffee',90,'🥤',1),
+(11,'Mango lassi',80,'🥭',1),
+(12,'White sauce pasta',180,'🍝',1),
+(12,'Red sauce pasta',170,'🍝',1),
+(12,'Garlic bread',110,'🥖',1),
+(13,'Fish curry',260,'🐟',0),
+(13,'Prawn fry',320,'🍤',0),
+(13,'Steamed rice',90,'🍚',1),
+(14,'Grilled sandwich',90,'🥪',1),
+(14,'Club sandwich',140,'🥪',0),
+(14,'Corn cheese toast',110,'🌽',1),
+(15,'Veg thali',150,'🍱',1),
+(15,'Special thali',220,'🍱',1),
+(15,'Chicken thali',250,'🍱',0);
